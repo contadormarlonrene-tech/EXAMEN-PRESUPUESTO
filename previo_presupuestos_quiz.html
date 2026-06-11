@@ -1,0 +1,232 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.quiz-wrap{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+.header{background:#1a56a0;border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1.5rem;text-align:center}
+.header h1{color:#fff;font-size:20px;font-weight:500;margin-bottom:4px}
+.header p{color:#b5d4f4;font-size:14px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem}
+.name-label{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.name-input{width:100%;font-size:15px;padding:10px 14px;border:1.5px solid #185fa5;border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+.name-input:focus{border-color:#1a56a0;box-shadow:0 0 0 3px rgba(26,86,160,0.15)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;border:none;transition:opacity .15s}
+.btn-primary{background:#1a56a0;color:#fff}
+.btn-primary:hover{background:#154a8a}
+.btn-secondary{background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary)}
+.btn-secondary:hover{background:var(--color-background-tertiary)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.progress-bar{background:#e6f1fb;border-radius:99px;height:6px;margin-bottom:1.2rem;overflow:hidden}
+.progress-fill{background:#1a56a0;height:100%;border-radius:99px;transition:width .3s}
+.q-counter{font-size:13px;color:#185fa5;font-weight:500;margin-bottom:6px}
+.q-type-badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.badge-mc{background:#e6f1fb;color:#0c447c}
+.badge-tf{background:#eaf3de;color:#27500a}
+.q-text{font-size:16px;font-weight:500;color:var(--color-text-primary);line-height:1.6;margin-bottom:1.2rem}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--border-radius-md);border:1.5px solid var(--color-border-tertiary);cursor:pointer;transition:border-color .15s, background .15s;background:var(--color-background-primary)}
+.opt:hover{border-color:#185fa5;background:#f0f7ff}
+.opt.selected{border-color:#1a56a0;background:#e6f1fb}
+.opt-letter{width:28px;height:28px;border-radius:50%;background:#e6f1fb;color:#0c447c;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt.selected .opt-letter{background:#1a56a0;color:#fff}
+.opt-text{font-size:14px;color:var(--color-text-primary)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem}
+.nav-right{display:flex;gap:8px}
+.result-header{text-align:center;padding:2rem 0 1.5rem}
+.score-circle{width:110px;height:110px;border-radius:50%;background:#1a56a0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem}
+.score-big{font-size:30px;font-weight:500;color:#fff}
+.score-denom{font-size:13px;color:#b5d4f4}
+.result-name{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.result-grade{font-size:28px;font-weight:500;margin-bottom:4px}
+.result-msg{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.review-list{display:flex;flex-direction:column;gap:10px;margin-top:1rem}
+.rev-item{padding:12px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
+.rev-item.correct{border-left:3px solid #639922;background:#eaf3de}
+.rev-item.wrong{border-left:3px solid #e24b4a;background:#fcebeb}
+.rev-q{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.rev-detail{font-size:12px;color:var(--color-text-secondary)}
+.rev-correct{color:#3b6d11;font-weight:500}
+.rev-wrong{color:#a32d2d;font-weight:500}
+.err-msg{font-size:13px;color:#a32d2d;margin-top:8px;display:none}
+.sep{height:1px;background:var(--color-border-tertiary);margin:1.5rem 0}
+.stat-row{display:flex;gap:12px;justify-content:center;margin-bottom:1.5rem}
+.stat-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 20px;text-align:center;min-width:90px}
+.stat-num{font-size:22px;font-weight:500}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.num-correct .stat-num{color:#3b6d11}
+.num-wrong .stat-num{color:#a32d2d}
+</style>
+
+<div class="quiz-wrap">
+  <div class="header">
+    <h1><i class="ti ti-chart-bar" aria-hidden="true"></i> Previo — Conceptos de Presupuesto</h1>
+    <p>15 preguntas · Selección múltiple y Falso/Verdadero</p>
+  </div>
+
+  <div id="s-name" class="screen active">
+    <div class="card">
+      <p class="name-label"><i class="ti ti-user" aria-hidden="true"></i> Ingresa tu nombre completo</p>
+      <input class="name-input" id="nameInput" type="text" placeholder="Nombre y apellido…" maxlength="80" />
+      <p class="err-msg" id="nameErr">Por favor ingresa tu nombre antes de continuar.</p>
+      <div style="margin-top:1.2rem;text-align:right">
+        <button class="btn btn-primary" onclick="startQuiz()">Comenzar <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-quiz" class="screen">
+    <div class="card">
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <div class="q-counter" id="qCounter"></div>
+      <span class="q-type-badge" id="qBadge"></span>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="options"></div>
+      <div class="nav">
+        <button class="btn btn-secondary" id="btnPrev" onclick="navigate(-1)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Anterior</button>
+        <div class="nav-right">
+          <button class="btn btn-primary" id="btnNext" onclick="navigate(1)">Siguiente <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          <button class="btn btn-primary" id="btnFinish" onclick="finish()" style="display:none">Ver resultado <i class="ti ti-check" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-result" class="screen">
+    <div class="card">
+      <div class="result-header">
+        <div class="score-circle">
+          <span class="score-big" id="rScore"></span>
+          <span class="score-denom">de 15</span>
+        </div>
+        <p class="result-name" id="rName"></p>
+        <p class="result-grade" id="rGrade"></p>
+        <p class="result-msg" id="rMsg"></p>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box num-correct"><div class="stat-num" id="rCorrect"></div><div class="stat-lbl">Correctas</div></div>
+        <div class="stat-box num-wrong"><div class="stat-num" id="rWrong"></div><div class="stat-lbl">Incorrectas</div></div>
+        <div class="stat-box"><div class="stat-num" id="rPct"></div><div class="stat-lbl">Porcentaje</div></div>
+      </div>
+      <div class="sep"></div>
+      <p style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem">Revisión de respuestas</p>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const Q = [
+  {type:'mc',q:'¿Qué es un presupuesto?',opts:['Un registro de gastos pasados','Un plan financiero que estima ingresos y gastos futuros','Un estado de resultados del periodo','Un balance general proyectado'],ans:1},
+  {type:'mc',q:'¿Cuál es el principal objetivo de un presupuesto empresarial?',opts:['Aumentar la deuda de la empresa','Eliminar todos los gastos fijos','Planear, coordinar y controlar los recursos financieros','Calcular los impuestos del año'],ans:2},
+  {type:'mc',q:'El presupuesto maestro está conformado principalmente por:',opts:['Solo el presupuesto de ventas','Presupuesto operativo y presupuesto financiero','Solo el flujo de caja','Solo el balance general proyectado'],ans:1},
+  {type:'mc',q:'¿Qué es el presupuesto de ventas?',opts:['El historial de ventas del año anterior','La estimación de las ventas futuras en unidades y valor monetario','El costo total de producción','El saldo de cuentas por cobrar'],ans:1},
+  {type:'mc',q:'¿Cuál de los siguientes es un presupuesto operativo?',opts:['Presupuesto de caja','Presupuesto de inversiones en activos fijos','Presupuesto de producción','Balance general proyectado'],ans:2},
+  {type:'mc',q:'El presupuesto de producción depende directamente de:',opts:['El presupuesto de caja','El presupuesto de ventas y el inventario deseado','El presupuesto de inversiones','El estado de resultados histórico'],ans:1},
+  {type:'mc',q:'¿Qué es una variación o desviación presupuestal?',opts:['El total de ingresos del periodo','La diferencia entre el valor presupuestado y el valor real ejecutado','El saldo final de caja','El porcentaje de utilidad neta'],ans:1},
+  {type:'mc',q:'Un presupuesto flexible se caracteriza porque:',opts:['Solo aplica para empresas grandes','Se ajusta según el nivel de actividad o producción real','Es fijo e inamovible durante el año','Solo incluye costos fijos'],ans:1},
+  {type:'mc',q:'¿Qué es el presupuesto de caja (flujo de caja proyectado)?',opts:['El saldo de la cuenta bancaria','La proyección de entradas y salidas de efectivo en un periodo','El total de ventas a crédito','El costo de ventas del mes'],ans:1},
+  {type:'mc',q:'¿Cuál es el primer presupuesto que se elabora en el proceso presupuestal?',opts:['Presupuesto de compras','Presupuesto de producción','Presupuesto de ventas','Presupuesto de gastos administrativos'],ans:2},
+  {type:'tf',q:'El presupuesto base cero parte de cero en cada periodo, sin considerar los presupuestos anteriores.',ans:0},
+  {type:'tf',q:'Los costos fijos cambian proporcionalmente con el nivel de producción.',ans:1},
+  {type:'tf',q:'El estado de resultados proyectado forma parte del presupuesto financiero.',ans:0},
+  {type:'tf',q:'El presupuesto de gastos de ventas incluye conceptos como publicidad, comisiones y transporte de ventas.',ans:0},
+  {type:'tf',q:'Un déficit presupuestal de caja significa que los ingresos proyectados superan los egresos proyectados.',ans:1},
+];
+const TF_OPTS = ['Verdadero','Falso'];
+let answers = new Array(Q.length).fill(null);
+let current = 0;
+let studentName = '';
+
+function startQuiz(){
+  const v = document.getElementById('nameInput').value.trim();
+  if(!v){document.getElementById('nameErr').style.display='block';return;}
+  studentName = v;
+  document.getElementById('nameErr').style.display='none';
+  show('s-quiz');
+  render();
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function render(){
+  const q = Q[current];
+  const pct = ((current+1)/Q.length*100).toFixed(0);
+  document.getElementById('progress').style.width = pct+'%';
+  document.getElementById('qCounter').textContent = 'Pregunta '+(current+1)+' de '+Q.length;
+  const badge = document.getElementById('qBadge');
+  if(q.type==='mc'){badge.textContent='Selección múltiple';badge.className='q-type-badge badge-mc';}
+  else{badge.textContent='Falso / Verdadero';badge.className='q-type-badge badge-tf';}
+  document.getElementById('qText').textContent = q.q;
+  const opts = q.type==='tf' ? TF_OPTS : q.opts;
+  const letters = ['A','B','C','D'];
+  const container = document.getElementById('options');
+  container.innerHTML='';
+  opts.forEach((o,i)=>{
+    const div = document.createElement('div');
+    div.className = 'opt' + (answers[current]===i?' selected':'');
+    div.onclick = ()=>select(i);
+    div.innerHTML = '<div class="opt-letter">'+(q.type==='tf'?(i===0?'V':'F'):letters[i])+'</div><div class="opt-text">'+o+'</div>';
+    container.appendChild(div);
+  });
+  document.getElementById('btnPrev').disabled = current===0;
+  const isLast = current===Q.length-1;
+  document.getElementById('btnNext').style.display = isLast?'none':'inline-flex';
+  document.getElementById('btnFinish').style.display = isLast?'inline-flex':'none';
+}
+
+function select(i){
+  answers[current]=i;
+  render();
+}
+
+function navigate(dir){
+  current = Math.max(0, Math.min(Q.length-1, current+dir));
+  render();
+}
+
+function finish(){
+  let correct=0;
+  Q.forEach((q,i)=>{ if(answers[i]===q.ans) correct++; });
+  const wrong = Q.length - correct;
+  const pct = Math.round(correct/Q.length*100);
+  const note = (correct/Q.length*5).toFixed(1);
+  const colors = note>=4.5?{c:'#3b6d11',msg:'¡Excelente dominio del tema!'}:
+                 note>=4.0?{c:'#185fa5',msg:'Muy buen resultado.'}:
+                 note>=3.0?{c:'#ba7517',msg:'Aprobado. Repasa los conceptos fallidos.'}:
+                           {c:'#a32d2d',msg:'No aprobado. Refuerza el tema con tu docente.'};
+  document.getElementById('rScore').textContent = correct;
+  document.getElementById('rName').textContent = studentName;
+  document.getElementById('rGrade').style.color = colors.c;
+  document.getElementById('rGrade').textContent = 'Nota: '+note+' / 5.0';
+  document.getElementById('rMsg').textContent = colors.msg;
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct+'%';
+
+  const letters=['A','B','C','D'];
+  const list = document.getElementById('reviewList');
+  list.innerHTML='';
+  Q.forEach((q,i)=>{
+    const isCorrect = answers[i]===q.ans;
+    const opts = q.type==='tf'?TF_OPTS:q.opts;
+    const userAns = answers[i]!==null ? opts[answers[i]] : 'Sin responder';
+    const corrAns = opts[q.ans];
+    const div = document.createElement('div');
+    div.className='rev-item '+(isCorrect?'correct':'wrong');
+    div.innerHTML='<div class="rev-q">'+(i+1)+'. '+q.q+'</div>'
+      +'<div class="rev-detail">'
+      +'Tu respuesta: <span class="'+(isCorrect?'rev-correct':'rev-wrong')+'">'+userAns+'</span>'
+      +(isCorrect?'':' · Correcta: <span class="rev-correct">'+corrAns+'</span>')
+      +'</div>';
+    list.appendChild(div);
+  });
+  show('s-result');
+}
+
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startQuiz();});
+</script>
